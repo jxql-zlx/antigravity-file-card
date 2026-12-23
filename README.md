@@ -23,7 +23,7 @@ Requires **Node.js 18+**.
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/jxql-airobot/antigravity-file-card.git "$env:USERPROFILE\.gemini\config\plugins\file-card"
+git clone https://github.com/jxql-zlx/antigravity-file-card.git "$env:USERPROFILE\.gemini\config\plugins\file-card"
 Set-Location "$env:USERPROFILE\.gemini\config\plugins\file-card\server"
 npm install --omit=dev
 ```
@@ -31,7 +31,7 @@ npm install --omit=dev
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/jxql-airobot/antigravity-file-card.git ~/.gemini/config/plugins/file-card
+git clone https://github.com/jxql-zlx/antigravity-file-card.git ~/.gemini/config/plugins/file-card
 cd ~/.gemini/config/plugins/file-card/server
 npm install --omit=dev
 ```

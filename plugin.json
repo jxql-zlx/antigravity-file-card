@@ -3,8 +3,8 @@
   "displayName": "File Card",
   "version": "1.4.0",
   "description": "Render generated or referenced local files as interactive cards with one-click actions to open in the Antigravity side pane, open with the default app, or reveal in folder.",
-  "author": "jxql-airobot",
-  "repository": "https://github.com/jxql-airobot/antigravity-file-card",
+  "author": "jxql-zlx",
+  "repository": "https://github.com/jxql-zlx/antigravity-file-card",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "把刚才生成的文件用文件卡片发给我",
