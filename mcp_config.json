@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "file-card": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/server/server.mjs"],
+      "env": {
+        "PLUGIN_DATA": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}
