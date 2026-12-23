@@ -1,8 +1,8 @@
 {
   "name": "file-card",
   "displayName": "File Card",
-  "version": "1.4.0",
-  "description": "Render generated or referenced local files as interactive cards with one-click actions to open in the Antigravity side pane, open with the default app, or reveal in folder.",
+  "version": "2.0.0",
+  "description": "Zero-dependency Go MCP App plugin that renders local files as interactive cards with one-click actions to open in the Antigravity side pane, open with the default app, or reveal in folder.",
   "author": "jxql-zlx",
   "repository": "https://github.com/jxql-zlx/antigravity-file-card",
   "logo": "assets/logo.svg",

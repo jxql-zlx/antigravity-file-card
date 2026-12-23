@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Cross-compile and package plugin archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+
+          build_target() {
+            local goos="$1"
+            local goarch="$2"
+            local archive_type="$3"
+            local bin_name="file-card"
+            if [ "$goos" = "windows" ]; then
+              bin_name="file-card.exe"
+            fi
+
+            local stage="stage-${goos}-${goarch}/file-card"
+            rm -rf "stage-${goos}-${goarch}"
+            mkdir -p "${stage}/bin" "${stage}/assets" "${stage}/rules"
+
+            CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
+              go build -trimpath -ldflags="-s -w" \
+              -o "${stage}/bin/${bin_name}" ./cmd/file-card
+
+            cp plugin.json LICENSE README.md "${stage}/"
+            cp assets/logo.svg "${stage}/assets/"
+            cp rules/AGENTS.md "${stage}/rules/"
+
+            if [ "$goos" = "windows" ]; then
+              cat > "${stage}/mcp_config.json" <<'EOF'
+          {
+            "mcpServers": {
+              "file-card": {
+                "command": "cmd.exe",
+                "args": ["/c", "${PLUGIN_ROOT}\\bin\\file-card.exe"],
+                "env": {
+                  "PLUGIN_DATA": "${PLUGIN_DATA}"
+                }
+              }
+            }
+          }
+          EOF
+            else
+              chmod +x "${stage}/bin/${bin_name}"
+              cat > "${stage}/mcp_config.json" <<'EOF'
+          {
+            "mcpServers": {
+              "file-card": {
+                "command": "env",
+                "args": ["${PLUGIN_ROOT}/bin/file-card"],
+                "env": {
+                  "PLUGIN_DATA": "${PLUGIN_DATA}"
+                }
+              }
+            }
+          }
+          EOF
+            fi
+
+            local out_name="antigravity-file-card-${goos}-${goarch}"
+            if [ "$archive_type" = "zip" ]; then
+              (cd "stage-${goos}-${goarch}" && zip -rq "../release-assets/${out_name}.zip" file-card)
+            else
+              tar -czf "release-assets/${out_name}.tar.gz" -C "stage-${goos}-${goarch}" file-card
+            fi
+          }
+
+          build_target windows amd64 zip
+          build_target windows arm64 zip
+          build_target darwin arm64 tar.gz
+          build_target darwin amd64 tar.gz
+          build_target linux amd64 tar.gz
+          build_target linux arm64 tar.gz
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

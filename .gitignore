@@ -1,5 +1,5 @@
-server/node_modules/
-server/dist/prefs.json
+bin/
+ui/node_modules/
 *.log
 .DS_Store
 Thumbs.db

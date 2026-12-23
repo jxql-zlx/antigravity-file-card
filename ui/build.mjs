@@ -1,11 +1,11 @@
-import * as esbuild from "esbuild";
+﻿import * as esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.join(__dirname, "dist");
-fs.mkdirSync(distDir, { recursive: true });
+const outPath = path.resolve(__dirname, "..", "cmd", "file-card", "card.html");
+fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
 const built = await esbuild.build({
   entryPoints: [path.join(__dirname, "src", "card.ts")],
@@ -297,5 +297,6 @@ const html = `<!doctype html>
 </html>
 `;
 
-fs.writeFileSync(path.join(distDir, "card.html"), html, "utf8");
-console.log("Built dist/card.html (" + Buffer.byteLength(html, "utf8") + " bytes)");
+fs.writeFileSync(outPath, html, "utf8");
+console.log("Built cmd/file-card/card.html (" + Buffer.byteLength(html, "utf8") + " bytes)");
+

@@ -1,11 +1,12 @@
 # Antigravity File Card
 
-An **MCP App** plugin for [Google Antigravity](https://antigravity.google) that renders local deliverables (Word, Excel, PowerPoint, PDF, TXT, Markdown, images, archives, etc.) as clean interactive file cards directly inside the conversation.
+A **zero-dependency Go MCP App** plugin for [Google Antigravity](https://antigravity.google) that renders local deliverables (Word, Excel, PowerPoint, PDF, TXT, Markdown, images, archives, etc.) as clean interactive file cards directly inside the conversation.
 
-一个适用于 **Google Antigravity** 的原生 **MCP App** 文件交付卡片插件，在对话中直接渲染美观的文件卡片，支持一键在侧边栏打开、调用系统默认程序打开或在文件夹中显示。
+一个基于 **Go 零依赖单文件** 实现的 **Google Antigravity MCP App** 文件交付卡片插件，免 Node.js、免 `npm install`，下载解压即用。
 
 ## Features / 功能特性
 
+- **Zero-Dependency Single Binary / 零依赖单文件**：后端用 Go 标准库重写并通过 `//go:embed` 内嵌前端页面，体积仅 ~2.8 MB、常驻内存 ~8 MB、冷启动毫秒级。
 - **Unified Single & Multi-File Cards / 单文件与多文件合并卡片**：支持单文件展示，也支持通过 `paths` / `files` 将多个交付文件合并在同一张圆角卡片内集中交付。
 - **Three Open Modes / 三种打开方式**：
   - **在侧边栏打开 (Open in Side Pane)**：通过 `com.google.antigravity/toggle-aux-pane` 在 Antigravity 右侧边栏打开预览。
@@ -14,55 +15,82 @@ An **MCP App** plugin for [Google Antigravity](https://antigravity.google) that 
 - **Split-Button Mode Switcher / 分割按钮记忆偏好**：下拉菜单用于切换默认打开方式（不误触发打开），点击左侧主按钮执行对应操作，并自动持久化你的默认选择。
 - **File Type Icons & Image Thumbnails / 类型配色与图片缩略图**：按文件类型自动配色（Word 蓝、Excel 绿、PPT 橙、PDF 红等），轻量图片自动显示缩略图。
 - **Auto-Delivery Rule / 自动交付规则**：内置 `rules/AGENTS.md`，开启插件后 Agent 在交付最终文件时会自动完成说明并在末尾调用 `present_file` 输出卡片。
-- **Theme-Aware & Local-Only / 主题自适应与纯本地运行**：自动适配 Antigravity 明暗主题，不联网、不上传任何本地文件。
 
-## Installation / 安装方式
+## Quick Install / 快速安装（无需 Node.js / Go）
 
-Requires **Node.js 18+**.
+从 [GitHub Releases](https://github.com/jxql-zlx/antigravity-file-card/releases/latest) 下载对应系统的压缩包，解压到 `~/.gemini/config/plugins/`（确保目录路径为 `~/.gemini/config/plugins/file-card/`）即可。
 
-### Windows (PowerShell)
+### Windows (PowerShell 一键安装)
 
 ```powershell
-git clone https://github.com/jxql-zlx/antigravity-file-card.git "$env:USERPROFILE\.gemini\config\plugins\file-card"
-Set-Location "$env:USERPROFILE\.gemini\config\plugins\file-card\server"
-npm install --omit=dev
+$dst = "$env:USERPROFILE\.gemini\config\plugins"
+New-Item -ItemType Directory -Force -Path $dst | Out-Null
+$zip = "$env:TEMP\antigravity-file-card.zip"
+Invoke-WebRequest -Uri "https://github.com/jxql-zlx/antigravity-file-card/releases/latest/download/antigravity-file-card-windows-amd64.zip" -OutFile $zip
+Expand-Archive -Path $zip -DestinationPath $dst -Force
+Remove-Item $zip
 ```
 
-### macOS / Linux
+### macOS (Apple Silicon)
+
+```bash
+mkdir -p ~/.gemini/config/plugins
+curl -fsSL https://github.com/jxql-zlx/antigravity-file-card/releases/latest/download/antigravity-file-card-darwin-arm64.tar.gz \
+  | tar -xz -C ~/.gemini/config/plugins
+```
+
+### Linux (x86_64)
+
+```bash
+mkdir -p ~/.gemini/config/plugins
+curl -fsSL https://github.com/jxql-zlx/antigravity-file-card/releases/latest/download/antigravity-file-card-linux-amd64.tar.gz \
+  | tar -xz -C ~/.gemini/config/plugins
+```
+
+Antigravity automatically discovers plugins in `~/.gemini/config/plugins/`. Refresh the Plugins UI or restart Antigravity if it does not show up immediately.
+
+## Build from Source / 从源码编译
+
+Requires **Go 1.22+** (Node.js is only needed if you modify the frontend UI in `ui/`):
 
 ```bash
 git clone https://github.com/jxql-zlx/antigravity-file-card.git ~/.gemini/config/plugins/file-card
-cd ~/.gemini/config/plugins/file-card/server
-npm install --omit=dev
+cd ~/.gemini/config/plugins/file-card
+go build -trimpath -ldflags="-s -w" -o bin/file-card ./cmd/file-card      # macOS / Linux
+# Windows: go build -trimpath -ldflags="-s -w" -o bin/file-card.exe ./cmd/file-card
 ```
 
-Antigravity automatically discovers plugins in `~/.gemini/config/plugins/`. If the plugin does not appear immediately in the Plugins UI, refresh the UI or restart Antigravity.
-
-## Development / 开发与构建
-
-If you modify the frontend UI in `server/src/card.ts` or `server/build.mjs`:
+If you edit `ui/src/card.ts` or `ui/build.mjs`:
 
 ```bash
-cd server
+cd ui
 npm install
-npm run build
+npm run build   # outputs directly to ../cmd/file-card/card.html
+cd ..
+go build -trimpath -ldflags="-s -w" -o bin/file-card.exe ./cmd/file-card
 ```
-
-This bundles `src/card.ts` and styles into a single self-contained HTML document at `server/dist/card.html`, served via `ui://file-card/card.html`.
 
 ## Project Structure / 目录结构
 
 ```text
 file-card/
-├── plugin.json           # Antigravity plugin manifest
-├── mcp_config.json       # MCP server definition
-├── assets/logo.svg       # Plugin icon
-├── rules/AGENTS.md       # Auto-delivery rule for agents
-└── server/
-    ├── server.mjs        # Local MCP server (present_file, open_file, open_folder, set_default_action)
-    ├── src/card.ts       # MCP App frontend logic (@modelcontextprotocol/ext-apps)
-    ├── build.mjs         # Single-file HTML bundler (esbuild)
-    └── dist/card.html    # Prebuilt self-contained UI bundle
+├── plugin.json                # Antigravity plugin manifest
+├── mcp_config.json            # MCP server launch config
+├── assets/logo.svg            # Plugin icon
+├── rules/AGENTS.md            # Auto-delivery rule for agents
+├── go.mod                     # Zero external Go dependencies
+├── cmd/file-card/
+│   ├── main.go                # MCP JSON-RPC 2.0 stdio server + //go:embed card.html
+│   ├── card.html              # Prebuilt self-contained MCP App UI
+│   ├── opener_windows.go      # Windows native open / explorer /select
+│   ├── opener_darwin.go       # macOS open / open -R
+│   └── opener_linux.go        # Linux xdg-open
+├── ui/                        # Frontend source (only needed for UI development)
+│   ├── package.json
+│   ├── build.mjs
+│   └── src/card.ts
+└── .github/workflows/
+    └── release.yml            # Multi-platform GitHub Releases workflow
 ```
 
 ## License

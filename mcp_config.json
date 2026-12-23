@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "file-card": {
-      "command": "node",
-      "args": ["${PLUGIN_ROOT}/server/server.mjs"],
+      "command": "cmd.exe",
+      "args": ["/c", "${PLUGIN_ROOT}\\bin\\file-card.exe"],
       "env": {
         "PLUGIN_DATA": "${PLUGIN_DATA}"
       }
